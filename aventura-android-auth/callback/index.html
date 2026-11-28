@@ -4,9 +4,14 @@
 <script>
 // No analytics, third-party requests, logs, token display, code exchange or PWA modification.
 const params=new URLSearchParams(location.search),flow=params.get('flow'),code=params.get('code'),fragment=location.hash;
+const googleFlow=params.get('av_google_flow'),google=googleFlow===flow&&params.getAll('av_google_flow').length===1;
 history.replaceState(null,'',location.pathname);
-if(flow&&code&&params.getAll('flow').length===1&&params.getAll('code').length===1&&!params.has('error')&&!fragment){
- const target=new URL('https://aliasjohel.github.io/aventura-android-auth/callback/');target.searchParams.set('flow',flow);target.searchParams.set('code',code);
+const fragmentParams=new URLSearchParams(fragment.slice(1)),safeErrorFragment=google&&fragment&&[...fragmentParams.keys()].every(k=>['error','error_code','error_description'].includes(k)||k==='sb'&&fragmentParams.get(k)===''&&fragmentParams.getAll(k).length===1)&&(fragmentParams.has('error')||fragmentParams.has('error_code'));
+const googleError=google&&(safeErrorFragment||params.has('error')||params.has('error_code')),errorParams=safeErrorFragment?fragmentParams:params;
+if(flow&&params.getAll('flow').length===1&&(!fragment||safeErrorFragment)&&(!params.has('av_google_flow')||google)&&((code&&params.getAll('code').length===1&&!params.has('error')&&!params.has('error_code'))||googleError)){
+ const target=new URL('https://aliasjohel.github.io/aventura-android-auth/callback/');target.searchParams.set('flow',flow);
+ if(google)target.searchParams.set('av_google_flow',googleFlow);
+ if(googleError){target.searchParams.set('error','oauth_failed');target.searchParams.set('error_code',['identity_already_exists','identity_already_linked','email_exists'].includes(errorParams.get('error_code'))?'identity_already_exists':'auth_cancelled');}else target.searchParams.set('code',code);
  const sdkFlow=params.get('sb_flow_id');if(sdkFlow&&/^[a-f0-9]{32}$/i.test(sdkFlow))target.searchParams.set('sb_flow_id',sdkFlow);
  const intent='intent://'+target.host+target.pathname+target.search+'#Intent;scheme=https;package=com.gagames.aventura.experimental;end';
  const button=document.getElementById('return');button.hidden=false;button.onclick=()=>{location.href=intent;};

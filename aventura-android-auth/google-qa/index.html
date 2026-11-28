@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Volver a Aventura de Palabras</title><style>body{background:#061923;color:white;font:18px system-ui;max-width:34rem;margin:12vh auto;padding:24px}button{font:inherit;padding:16px;border-radius:12px}</style></head>
+<body><h1>Aventura de Palabras</h1><p id="status">Volvé a la aplicación para continuar.</p><button id="return" hidden>Volver a Google QA</button>
+<script>
+// No analytics, third-party requests, logs, token display, code exchange or PWA modification.
+const params=new URLSearchParams(location.search),flow=params.get('flow'),code=params.get('code'),fragment=location.hash;
+const googleFlow=params.get('av_google_flow'),google=googleFlow===flow&&params.getAll('av_google_flow').length===1;
+history.replaceState(null,'',location.pathname);
+const fragmentParams=new URLSearchParams(fragment.slice(1)),safeErrorFragment=google&&fragment&&[...fragmentParams.keys()].every(k=>['error','error_code','error_description'].includes(k)||k==='sb'&&fragmentParams.get(k)===''&&fragmentParams.getAll(k).length===1)&&(fragmentParams.has('error')||fragmentParams.has('error_code'));
+const googleError=google&&(safeErrorFragment||params.has('error')||params.has('error_code')),errorParams=safeErrorFragment?fragmentParams:params;
+if(flow&&params.getAll('flow').length===1&&(!fragment||safeErrorFragment)&&(!params.has('av_google_flow')||google)&&((code&&params.getAll('code').length===1&&!params.has('error')&&!params.has('error_code'))||googleError)){
+ const target=new URL('https://aliasjohel.github.io/aventura-android-auth/google-qa/');target.searchParams.set('flow',flow);
+ if(google)target.searchParams.set('av_google_flow',googleFlow);
+ if(googleError){target.searchParams.set('error','oauth_failed');target.searchParams.set('error_code',['identity_already_exists','identity_already_linked','email_exists'].includes(errorParams.get('error_code'))?'identity_already_exists':'auth_cancelled');}else target.searchParams.set('code',code);
+ const sdkFlow=params.get('sb_flow_id');if(sdkFlow&&/^[a-f0-9]{32}$/i.test(sdkFlow))target.searchParams.set('sb_flow_id',sdkFlow);
+ const intent='intent://'+target.host+target.pathname+target.search+'#Intent;scheme=https;package=com.gagames.aventura.googleqa;end';
+ const button=document.getElementById('return');button.hidden=false;button.onclick=()=>{location.href=intent;};
+ document.getElementById('status').textContent='Si Android no volvió automáticamente al juego, tocá el botón. No compartas este enlace.';
+}
+</script></body></html>
