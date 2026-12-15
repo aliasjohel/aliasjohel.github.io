@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Volver a Aren</title><style>body{background:#061923;color:white;font:18px system-ui;max-width:36rem;margin:12vh auto;padding:24px}button{font:inherit;padding:16px}</style></head><body><h1>Aren: Los cinco cristales</h1><p id="status">Volvé a la aplicación para continuar.</p><button id="return" hidden>Volver al juego</button><script>
+// No third parties, analytics, token exchange, logs or personal-data display.
+const params=new URLSearchParams(location.search),fragment=location.hash;
+history.replaceState(null,'',location.pathname);
+const flow=params.get('flow'),code=params.get('code'),error=params.get('error');
+const validFlow=flow&&/^[a-f0-9-]{36}$/i.test(flow)&&params.getAll('flow').length===1;
+const validCode=code&&code.length<=2048&&params.getAll('code').length===1&&!error;
+if(validFlow&&!fragment&&(validCode||error&&params.getAll('error').length===1)){
+ const target=new URL('https://aliasjohel.github.io/aren-auth/callback/');target.searchParams.set('flow',flow);
+ if(validCode)target.searchParams.set('code',code);else target.searchParams.set('error','access_denied');
+ if(params.get('av_google_flow')===flow&&params.getAll('av_google_flow').length===1)target.searchParams.set('av_google_flow',flow);
+ const sdkFlow=params.get('sb_flow_id');if(sdkFlow&&/^[a-f0-9]{32}$/i.test(sdkFlow)&&params.getAll('sb_flow_id').length===1)target.searchParams.set('sb_flow_id',sdkFlow);
+ const intent='intent://'+target.host+target.pathname+target.search+'#Intent;scheme=https;package=com.ganexusstudios.aren;end';
+ const button=document.getElementById('return');button.hidden=false;button.onclick=()=>{location.href=intent;};
+ document.getElementById('status').textContent='Si Android no volvió automáticamente a Aren, tocá el botón. No compartas este enlace.';
+}
+</script></body></html>
