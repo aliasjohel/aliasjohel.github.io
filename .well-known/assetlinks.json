@@ -31,6 +31,8 @@
       "namespace": "android_app",
       "package_name": "com.ganexusstudios.aren",
       "sha256_cert_fingerprints": [
+        "8F:D8:E3:AC:3B:0C:C6:49:BE:A5:34:25:D8:9D:D9:46:18:BC:60:5A:E0:5C:C4:9B:51:02:57:DE:7D:F1:C0:A3",
+        "85:A8:6F:28:DA:95:96:5E:D2:D3:83:1D:EE:62:26:67:0C:65:95:A2:8E:8E:5C:9F:F5:0A:6F:39:CD:03:A1:68",
         "45:D2:49:3C:0F:C7:9B:F3:91:A6:7B:82:C3:A7:91:6B:FD:2A:2D:3A:A1:71:F1:0F:1C:15:8C:14:09:29:BC:39"
       ]
     }
