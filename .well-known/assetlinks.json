@@ -22,5 +22,17 @@
         "A3:58:FB:6C:FF:FD:76:99:02:D9:B9:8D:E3:74:94:48:19:57:A6:ED:CC:31:00:7C:6C:89:4B:31:FE:EA:27:BE"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ganexusstudios.aren",
+      "sha256_cert_fingerprints": [
+        "45:D2:49:3C:0F:C7:9B:F3:91:A6:7B:82:C3:A7:91:6B:FD:2A:2D:3A:A1:71:F1:0F:1C:15:8C:14:09:29:BC:39"
+      ]
+    }
   }
 ]
